@@ -10,450 +10,580 @@
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
 
-    <!-- Cabeçalho Superior -->
-    <header class="bg-slate-900 text-white shadow-md">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+    <!-- ============================================================== -->
+    <!-- TELA DE LOGIN (BLOQUEIA O PAINEL ATÉ AUTENTICAR NO PROTHEUS)   -->
+    <!-- ============================================================== -->
+    <div id="telaLogin" class="fixed inset-0 bg-slate-900 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
             <div>
-                <h1 class="text-xl font-bold tracking-tight">Painel Executivo Comercial</h1>
-                <p class="text-xs text-slate-400">Integração REST TOTVS Protheus em Tempo Real</p>
+                <h1 class="text-xl font-bold text-slate-900">Painel Executivo Comercial</h1>
+                <p class="text-xs text-slate-500 mt-1">Autenticação centralizada via TOTVS Protheus</p>
             </div>
 
-            <!-- Filtros Principais -->
-            <div class="flex flex-wrap items-end gap-3">
+            <form id="formLogin" onsubmit="efetuarLogin(event)" class="space-y-4">
                 <div>
-                    <label for="filtroFilial" class="block text-[10px] uppercase text-slate-400 font-semibold mb-1">Filial</label>
-                    <select id="filtroFilial" onchange="aoMudarPeriodoPrincipal()" class="bg-slate-800 border border-slate-700 text-white text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:border-indigo-500">
-                        <option value="" selected>Todas as Filiais</option>
-                        <option value="01">01 - Matriz / Loja 01</option>
-                        <option value="02">02 - Filial 02</option>
-                    </select>
+                    <label for="loginUsuario" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Usuário</label>
+                    <input type="text" id="loginUsuario" required autocomplete="username" placeholder="Digite seu usuário"
+                        class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-600">
                 </div>
 
                 <div>
-                    <label for="filtroDataIni" class="block text-[10px] uppercase text-slate-400 font-semibold mb-1">Data De</label>
-                    <input type="date" id="filtroDataIni" onchange="aoMudarPeriodoPrincipal()" class="bg-slate-800 border border-slate-700 text-white text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:border-indigo-500">
+                    <label for="loginSenha" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Senha</label>
+                    <input type="password" id="loginSenha" required autocomplete="current-password" placeholder="Digite sua senha"
+                        class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-600">
                 </div>
 
-                <div>
-                    <label for="filtroDataFim" class="block text-[10px] uppercase text-slate-400 font-semibold mb-1">Data Até</label>
-                    <input type="date" id="filtroDataFim" onchange="aoMudarPeriodoPrincipal()" class="bg-slate-800 border border-slate-700 text-white text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:border-indigo-500">
+                <p id="erroLogin" class="text-xs text-red-600 font-medium hidden"></p>
+
+                <button type="submit" id="btnEntrar"
+                    class="w-full bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold py-2.5 rounded-lg transition shadow">
+                    Entrar no Painel
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- APLICAÇÃO PRINCIPAL (EXIBIDA APÓS LOGIN VÁLIDO)                -->
+    <!-- ============================================================== -->
+    <div id="appContainer" class="hidden">
+
+        <!-- Cabeçalho Superior -->
+        <header class="bg-slate-900 text-white shadow-md">
+            <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                <div class="flex items-center gap-4">
+                    <div>
+                        <h1 class="text-xl font-bold tracking-tight">Painel Executivo Comercial</h1>
+                        <p class="text-xs text-slate-400">
+                            Usuário: <span id="nomeUsuarioLogado" class="text-slate-200 font-semibold">-</span>
+                            <span id="badgePerfilUsuario" class="ml-1.5 text-[10px] px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-semibold uppercase">-</span>
+                        </p>
+                    </div>
                 </div>
 
-                <div class="flex items-center gap-2">
-                    <button onclick="carregarDadosAPI(true)" class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold px-4 py-1.5 rounded-lg transition shadow">
-                        Atualizar Dados
+                <!-- Filtros Principais -->
+                <div class="flex flex-wrap items-end gap-3">
+                    <div>
+                        <label for="filtroFilial" class="block text-[10px] uppercase text-slate-400 font-semibold mb-1">Filial</label>
+                        <select id="filtroFilial" onchange="aoMudarPeriodoPrincipal()" class="bg-slate-800 border border-slate-700 text-white text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:border-indigo-500">
+                            <option value="" selected>Todas as Filiais</option>
+                            <option value="01">01 - Matriz / Loja 01</option>
+                            <option value="02">02 - Filial 02</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="filtroDataIni" class="block text-[10px] uppercase text-slate-400 font-semibold mb-1">Data De</label>
+                        <input type="date" id="filtroDataIni" onchange="aoMudarPeriodoPrincipal()" class="bg-slate-800 border border-slate-700 text-white text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:border-indigo-500">
+                    </div>
+
+                    <div>
+                        <label for="filtroDataFim" class="block text-[10px] uppercase text-slate-400 font-semibold mb-1">Data Até</label>
+                        <input type="date" id="filtroDataFim" onchange="aoMudarPeriodoPrincipal()" class="bg-slate-800 border border-slate-700 text-white text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:border-indigo-500">
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button onclick="carregarDadosAPI(true)" class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold px-4 py-1.5 rounded-lg transition shadow">
+                            Atualizar Dados
+                        </button>
+                        <button id="btnAutoRefresh" onclick="alternarAutoRefresh()" title="Clique para pausar/ativar atualização automática a cada 3 minutos" class="bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600/30 text-xs font-mono px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span id="textoTimerRefresh">Auto: 03:00</span>
+                        </button>
+                        <button onclick="sairSessao()" class="bg-slate-800 hover:bg-red-600/80 border border-slate-700 text-slate-300 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                            Sair
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navegação Principal (Abas) -->
+            <div class="bg-slate-800/80 border-t border-slate-700">
+                <div class="max-w-7xl mx-auto px-4 flex flex-wrap gap-2 pt-2">
+                    <button onclick="mudarSecaoPrincipal('dashboard')" id="nav-dashboard" data-secao="dashboard" class="nav-secao-btn px-5 py-2.5 text-sm font-semibold rounded-t-lg bg-slate-50 text-indigo-700 border-t-2 border-indigo-500 transition">
+                        Dashboard Executivo
                     </button>
-                    <button id="btnAutoRefresh" onclick="alternarAutoRefresh()" title="Clique para pausar/ativar atualização automática a cada 3 minutos" class="bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600/30 text-xs font-mono px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span id="textoTimerRefresh">Auto: 03:00</span>
+                    <button onclick="mudarSecaoPrincipal('graficos')" id="nav-graficos" data-secao="graficos" class="nav-secao-btn px-5 py-2.5 text-sm font-medium rounded-t-lg text-slate-300 hover:text-white hover:bg-slate-700/60 transition">
+                        Gráficos Analíticos
+                    </button>
+                    <button onclick="mudarSecaoPrincipal('relatorios')" id="nav-relatorios" data-secao="relatorios" class="nav-secao-btn px-5 py-2.5 text-sm font-medium rounded-t-lg text-slate-300 hover:text-white hover:bg-slate-700/60 transition">
+                        Relatórios Detalhados
+                    </button>
+                    <button onclick="mudarSecaoPrincipal('usuarios')" id="nav-usuarios" data-secao="usuarios" class="nav-secao-btn hidden px-5 py-2.5 text-sm font-medium rounded-t-lg text-amber-300 hover:text-white hover:bg-slate-700/60 transition">
+                        Usuários e Acessos
                     </button>
                 </div>
             </div>
-        </div>
+        </header>
 
-        <!-- Navegação Principal (Abas) -->
-        <div class="bg-slate-800/80 border-t border-slate-700">
-            <div class="max-w-7xl mx-auto px-4 flex gap-2 pt-2">
-                <button onclick="mudarSecaoPrincipal('dashboard')" id="nav-dashboard" class="px-5 py-2.5 text-sm font-semibold rounded-t-lg bg-slate-50 text-indigo-700 border-t-2 border-indigo-500 transition">
-                    Dashboard Executivo
-                </button>
-                <button onclick="mudarSecaoPrincipal('graficos')" id="nav-graficos" class="px-5 py-2.5 text-sm font-medium rounded-t-lg text-slate-300 hover:text-white hover:bg-slate-700/60 transition">
-                    Gráficos Analíticos
-                </button>
-                <button onclick="mudarSecaoPrincipal('relatorios')" id="nav-relatorios" class="px-5 py-2.5 text-sm font-medium rounded-t-lg text-slate-300 hover:text-white hover:bg-slate-700/60 transition">
-                    Relatórios Detalhados
-                </button>
+        <!-- Conteúdo Principal -->
+        <main class="max-w-7xl mx-auto px-4 py-6">
+
+            <!-- ============================================================== -->
+            <!-- ABA 1: DASHBOARD EXECUTIVO                                    -->
+            <!-- ============================================================== -->
+            <div id="secao-dashboard" class="hidden space-y-3">
+                <div class="flex justify-between items-center bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm">
+                    <span class="text-xs font-bold uppercase tracking-wide text-slate-600">Resumo Executivo Consolidado</span>
+                    <button onclick="abrirModalEmail('dashboard')" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg transition shadow-sm flex items-center gap-1.5">
+                        ✉️ Enviar Dashboard por E-mail
+                    </button>
+                </div>
+
+                <section class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="flex justify-between items-center mb-0.5">
+                            <span class="text-[10px] font-bold uppercase text-slate-400">Faturamento</span>
+                            <span class="text-[10px] bg-indigo-50 text-indigo-700 px-1.5 py-0.2 rounded font-semibold">Período Atual</span>
+                        </div>
+                        <div class="flex justify-between items-baseline">
+                            <div class="text-base font-bold text-blue-600" id="kpiFat">R$ 0,00</div>
+                            <span class="text-[10px] text-slate-400 font-medium" id="kpiCupons">0 cupons</span>
+                        </div>
+                        <div class="flex items-center justify-between mt-0.5">
+                            <p class="text-[10px] text-slate-500">Total Consolidado</p>
+                            <span id="badgeVarFat" class="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-slate-100 text-slate-500">0,0% vs ant.</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="flex justify-between items-center mb-0.5">
+                            <span class="text-[10px] font-bold uppercase text-slate-400">Margem Bruta (%)</span>
+                            <span class="text-[10px] bg-emerald-50 text-emerald-700 px-1.5 py-0.2 rounded font-semibold">Rentabilidade</span>
+                        </div>
+                        <div class="text-base font-bold text-emerald-600" id="kpiMargem">0,0%</div>
+                        <div class="flex items-center justify-between mt-0.5">
+                            <p class="text-[10px] text-slate-500">Margem Média Geral</p>
+                            <span id="badgeVarMargem" class="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-slate-100 text-slate-500">0,0 p.p.</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="flex justify-between items-center mb-0.5">
+                            <span class="text-[10px] font-bold uppercase text-slate-400">Ticket Médio</span>
+                            <span class="text-[10px] bg-blue-50 text-blue-700 px-1.5 py-0.2 rounded font-semibold">Por Venda/Cupom</span>
+                        </div>
+                        <div class="text-base font-bold text-blue-600" id="kpiTicket">R$ 0,00</div>
+                        <div class="flex items-center justify-between mt-0.5">
+                            <p class="text-[10px] text-slate-500">Média por Transação</p>
+                            <span id="badgeVarTicket" class="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-slate-100 text-slate-500">0,0% vs ant.</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-1.5 pb-1.5 border-b border-slate-100">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-[11px] font-bold uppercase tracking-wide text-slate-700">Comparativo — Mês Anterior (Mesmo Período)</h2>
+                                <span class="text-[9px] bg-amber-50 text-amber-700 border border-amber-200 px-1.5 py-0.2 rounded font-medium">Mesma Filial Geral</span>
+                            </div>
+                            <p class="text-[10px] text-slate-500 leading-tight">Sincronizado automaticamente com o período homólogo do mês anterior.</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-1.5 bg-slate-50 p-1 rounded-lg border border-slate-200">
+                            <span class="text-[10px] font-semibold uppercase text-slate-500 ml-1">Período:</span>
+                            <input type="date" id="compDataIni" onchange="recalcularComparativoMesManual()" class="bg-white border border-slate-300 text-slate-700 text-[10px] rounded px-1.5 py-1 focus:outline-none focus:border-indigo-500">
+                            <span class="text-slate-400 text-[10px]">até</span>
+                            <input type="date" id="compDataFim" onchange="recalcularComparativoMesManual()" class="bg-white border border-slate-300 text-slate-700 text-[10px] rounded px-1.5 py-1 focus:outline-none focus:border-indigo-500">
+                            <button onclick="recalcularComparativoMesManual()" class="bg-slate-700 hover:bg-slate-600 text-white text-[10px] font-semibold px-2.5 py-1 rounded transition">
+                                Recalcular
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
+                        <div class="bg-slate-50/80 p-2 rounded-lg border border-slate-100 flex justify-between items-baseline">
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Fat. Mês Anterior</span>
+                                <div class="text-base font-bold text-blue-600" id="compFat">R$ 0,00</div>
+                            </div>
+                            <span class="text-[10px] text-slate-400 font-medium" id="compCupons">0 cupons</span>
+                        </div>
+
+                        <div class="bg-slate-50/80 p-2 rounded-lg border border-slate-100 flex justify-between items-baseline">
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Margem Mês Anterior</span>
+                                <div class="text-base font-bold text-slate-700" id="compMargem">0,0%</div>
+                            </div>
+                            <span class="text-[10px] text-slate-400">Rentabilidade</span>
+                        </div>
+
+                        <div class="bg-slate-50/80 p-2 rounded-lg border border-slate-100 flex justify-between items-baseline">
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Ticket Mês Anterior</span>
+                                <div class="text-base font-bold text-blue-600" id="compTicket">R$ 0,00</div>
+                            </div>
+                            <span class="text-[10px] text-slate-400">Por Cupom</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-1.5 pb-1.5 border-b border-slate-100">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-[11px] font-bold uppercase tracking-wide text-slate-700">Comparativo — Mesmo Período (Ano Anterior / YoY)</h2>
+                                <span class="text-[9px] bg-purple-50 text-purple-700 border border-purple-200 px-1.5 py-0.2 rounded font-medium">Mesma Filial Geral</span>
+                            </div>
+                            <p class="text-[10px] text-slate-500 leading-tight">Sincronizado automaticamente com o mesmo período do ano passado.</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-1.5 bg-slate-50 p-1 rounded-lg border border-slate-200">
+                            <span class="text-[10px] font-semibold uppercase text-slate-500 ml-1">Período:</span>
+                            <input type="date" id="compAnoDataIni" onchange="recalcularComparativoAnoManual()" class="bg-white border border-slate-300 text-slate-700 text-[10px] rounded px-1.5 py-1 focus:outline-none focus:border-indigo-500">
+                            <span class="text-slate-400 text-[10px]">até</span>
+                            <input type="date" id="compAnoDataFim" onchange="recalcularComparativoAnoManual()" class="bg-white border border-slate-300 text-slate-700 text-[10px] rounded px-1.5 py-1 focus:outline-none focus:border-indigo-500">
+                            <button onclick="recalcularComparativoAnoManual()" class="bg-slate-700 hover:bg-slate-600 text-white text-[10px] font-semibold px-2.5 py-1 rounded transition">
+                                Recalcular
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
+                        <div class="bg-slate-50/80 p-2 rounded-lg border border-slate-100 flex justify-between items-baseline">
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Fat. Ano Anterior</span>
+                                <div class="text-base font-bold text-blue-600" id="compAnoFat">R$ 0,00</div>
+                            </div>
+                            <span class="text-[10px] text-slate-400 font-medium" id="compAnoCupons">0 cupons</span>
+                        </div>
+
+                        <div class="bg-slate-50/80 p-2 rounded-lg border border-slate-100 flex justify-between items-baseline">
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Margem Ano Anterior</span>
+                                <div class="text-base font-bold text-slate-700" id="compAnoMargem">0,0%</div>
+                            </div>
+                            <span class="text-[10px] text-slate-400">Rentabilidade</span>
+                        </div>
+
+                        <div class="bg-slate-50/80 p-2 rounded-lg border border-slate-100 flex justify-between items-baseline">
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Ticket Ano Anterior</span>
+                                <div class="text-base font-bold text-blue-600" id="compAnoTicket">R$ 0,00</div>
+                            </div>
+                            <span class="text-[10px] text-slate-400">Por Cupom</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-4 py-2.5 border-b border-slate-100 flex justify-between items-center bg-white">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-base">🏪</span>
+                                <h2 class="text-sm font-bold text-slate-900">Desempenho por Loja</h2>
+                            </div>
+                            <p class="text-[11px] text-slate-500 leading-tight">Indicadores de faturamento e ticket médio.</p>
+                        </div>
+                        <button onclick="exportarExcelLojas()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition shadow-sm flex items-center gap-1.5">
+                            📊 Excel
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50 text-slate-500 text-[10px] font-bold uppercase border-b border-slate-200">
+                                <tr>
+                                    <th class="py-2 px-4">Loja / Cliente</th>
+                                    <th class="py-2 px-4">Vendas</th>
+                                    <th class="py-2 px-4">Faturamento</th>
+                                    <th class="py-2 px-4">Ticket Médio</th>
+                                    <th class="py-2 px-4">Part. (%)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyDesempenhoLoja" class="divide-y divide-slate-100 text-xs text-slate-700 leading-tight">
+                                <tr><td colspan="5" class="p-4 text-center text-slate-400 text-xs">Carregando desempenho das lojas...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
             </div>
-        </div>
-    </header>
 
-    <!-- Conteúdo Principal -->
-    <main class="max-w-7xl mx-auto px-4 py-6">
+            <!-- ============================================================== -->
+            <!-- ABA 2: GRÁFICOS ANALÍTICOS                                    -->
+            <!-- ============================================================== -->
+            <div id="secao-graficos" class="hidden space-y-4">
+                <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
+                        <div class="flex justify-between items-center mb-2">
+                            <div>
+                                <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700">Top 10 Mercadológicos — Faturamento (Valor)</h3>
+                                <p class="text-[11px] text-slate-400">Ranking por valor total em R$</p>
+                            </div>
+                            <span class="text-[10px] bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-semibold">Valor (R$)</span>
+                        </div>
+                        <div class="relative h-72 w-full">
+                            <canvas id="graficoTop10MercFat"></canvas>
+                        </div>
+                    </div>
 
-        <!-- ============================================================== -->
-        <!-- ABA 1: DASHBOARD EXECUTIVO                                    -->
-        <!-- ============================================================== -->
-        <div id="secao-dashboard" class="space-y-3">
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
+                        <div class="flex justify-between items-center mb-2">
+                            <div>
+                                <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700">Top 10 Mercadológicos — Quantidade</h3>
+                                <p class="text-[11px] text-slate-400">Ranking por volume de unidades vendidas</p>
+                            </div>
+                            <span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-semibold">Quantidade</span>
+                        </div>
+                        <div class="relative h-72 w-full">
+                            <canvas id="graficoTop10MercQtd"></canvas>
+                        </div>
+                    </div>
+                </section>
 
-            <!-- Barra de Ação do Dashboard -->
-            <div class="flex justify-between items-center bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm">
-                <span class="text-xs font-bold uppercase tracking-wide text-slate-600">Resumo Executivo Consolidado</span>
-                <button onclick="abrirModalEmail('dashboard')" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg transition shadow-sm flex items-center gap-1.5">
-                    ✉️ Enviar Dashboard por E-mail
-                </button>
+                <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
+                        <div class="flex justify-between items-center mb-2">
+                            <div>
+                                <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700">Top 10 Produtos — por Faturamento (Valor)</h3>
+                                <p class="text-[11px] text-slate-400">Ranking por valor total em R$</p>
+                            </div>
+                            <span class="text-[10px] bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-semibold">Valor (R$)</span>
+                        </div>
+                        <div class="relative h-64 w-full">
+                            <canvas id="graficoTop10Produtos"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
+                        <div class="flex justify-between items-center mb-2">
+                            <div>
+                                <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700">Top 10 Produtos — por Quantidade</h3>
+                                <p class="text-[11px] text-slate-400">Ranking por volume de unidades vendidas</p>
+                            </div>
+                            <span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-semibold">Quantidade</span>
+                        </div>
+                        <div class="relative h-64 w-full">
+                            <canvas id="graficoTop10Qtd"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
+                        <div class="flex justify-between items-center mb-2">
+                            <div>
+                                <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700">Vendas por Departamento</h3>
+                                <p class="text-[11px] text-slate-400">Participação por departamento (SZD)</p>
+                            </div>
+                            <span class="text-[10px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-semibold">Departamento</span>
+                        </div>
+                        <div class="relative h-64 w-full">
+                            <canvas id="graficoDepartamento"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
+                        <div class="flex justify-between items-center mb-2">
+                            <div>
+                                <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700">Faturamento — Últimos 30 Dias (Consolidado)</h3>
+                                <p class="text-[11px] text-slate-400">Evolução diária de vendas</p>
+                            </div>
+                            <span class="text-[10px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded font-semibold">Consolidado</span>
+                        </div>
+                        <div class="relative h-64 w-full">
+                            <canvas id="graficoFat30Dias"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
+                        <div class="flex justify-between items-center mb-2">
+                            <div>
+                                <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700">Faturamento — Últimos 30 Dias (Filial 01)</h3>
+                                <p class="text-[11px] text-slate-400">Evolução diária — Matriz / Loja 01</p>
+                            </div>
+                            <span class="text-[10px] bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-semibold">Filial 01</span>
+                        </div>
+                        <div class="relative h-64 w-full">
+                            <canvas id="graficoFat30DiasF01"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
+                        <div class="flex justify-between items-center mb-2">
+                            <div>
+                                <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700">Faturamento — Últimos 30 Dias (Filial 02)</h3>
+                                <p class="text-[11px] text-slate-400">Evolução diária — Filial 02</p>
+                            </div>
+                            <span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-semibold">Filial 02</span>
+                        </div>
+                        <div class="relative h-64 w-full">
+                            <canvas id="graficoFat30DiasF02"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="grid grid-cols-1 gap-4">
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
+                        <div class="flex justify-between items-center mb-2">
+                            <div>
+                                <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700">Faturamento Mensal por Filial — Últimos 6 Meses</h3>
+                                <p class="text-[11px] text-slate-400">Comparativo mensal lado a lado entre Filial 01 e Filial 02</p>
+                            </div>
+                            <span class="text-[10px] bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-semibold">Últimos 6 Meses</span>
+                        </div>
+                        <div class="relative h-72 w-full">
+                            <canvas id="graficoFat6MesesFilial"></canvas>
+                        </div>
+                    </div>
+                </section>
             </div>
 
-            <!-- 1. Indicadores Principais (Compactos) -->
-            <section class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
-                    <div class="flex justify-between items-center mb-0.5">
-                        <span class="text-[10px] font-bold uppercase text-slate-400">Faturamento</span>
-                        <span class="text-[10px] bg-indigo-50 text-indigo-700 px-1.5 py-0.2 rounded font-semibold">Período Atual</span>
-                    </div>
-                    <div class="flex justify-between items-baseline">
-                        <div class="text-base font-bold text-blue-600" id="kpiFat">R$ 0,00</div>
-                        <span class="text-[10px] text-slate-400 font-medium" id="kpiCupons">0 cupons</span>
-                    </div>
-                    <div class="flex items-center justify-between mt-0.5">
-                        <p class="text-[10px] text-slate-500">Total Consolidado</p>
-                        <span id="badgeVarFat" class="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-slate-100 text-slate-500">0,0% vs ant.</span>
-                    </div>
-                </div>
-
-                <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
-                    <div class="flex justify-between items-center mb-0.5">
-                        <span class="text-[10px] font-bold uppercase text-slate-400">Margem Bruta (%)</span>
-                        <span class="text-[10px] bg-emerald-50 text-emerald-700 px-1.5 py-0.2 rounded font-semibold">Rentabilidade</span>
-                    </div>
-                    <div class="text-base font-bold text-emerald-600" id="kpiMargem">0,0%</div>
-                    <div class="flex items-center justify-between mt-0.5">
-                        <p class="text-[10px] text-slate-500">Margem Média Geral</p>
-                        <span id="badgeVarMargem" class="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-slate-100 text-slate-500">0,0 p.p.</span>
-                    </div>
-                </div>
-
-                <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
-                    <div class="flex justify-between items-center mb-0.5">
-                        <span class="text-[10px] font-bold uppercase text-slate-400">Ticket Médio</span>
-                        <span class="text-[10px] bg-blue-50 text-blue-700 px-1.5 py-0.2 rounded font-semibold">Por Venda/Cupom</span>
-                    </div>
-                    <div class="text-base font-bold text-blue-600" id="kpiTicket">R$ 0,00</div>
-                    <div class="flex items-center justify-between mt-0.5">
-                        <p class="text-[10px] text-slate-500">Média por Transação</p>
-                        <span id="badgeVarTicket" class="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-slate-100 text-slate-500">0,0% vs ant.</span>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 2. Quadro Comparativo Mês Anterior -->
-            <section class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
-                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-1.5 pb-1.5 border-b border-slate-100">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h2 class="text-[11px] font-bold uppercase tracking-wide text-slate-700">Comparativo — Mês Anterior (Mesmo Período)</h2>
-                            <span class="text-[9px] bg-amber-50 text-amber-700 border border-amber-200 px-1.5 py-0.2 rounded font-medium">Mesma Filial Geral</span>
-                        </div>
-                        <p class="text-[10px] text-slate-500 leading-tight">Sincronizado automaticamente com o período homólogo do mês anterior.</p>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-1.5 bg-slate-50 p-1 rounded-lg border border-slate-200">
-                        <span class="text-[10px] font-semibold uppercase text-slate-500 ml-1">Período:</span>
-                        <input type="date" id="compDataIni" onchange="recalcularComparativoMesManual()" class="bg-white border border-slate-300 text-slate-700 text-[10px] rounded px-1.5 py-1 focus:outline-none focus:border-indigo-500">
-                        <span class="text-slate-400 text-[10px]">até</span>
-                        <input type="date" id="compDataFim" onchange="recalcularComparativoMesManual()" class="bg-white border border-slate-300 text-slate-700 text-[10px] rounded px-1.5 py-1 focus:outline-none focus:border-indigo-500">
-                        <button onclick="recalcularComparativoMesManual()" class="bg-slate-700 hover:bg-slate-600 text-white text-[10px] font-semibold px-2.5 py-1 rounded transition">
-                            Recalcular
+            <!-- ============================================================== -->
+            <!-- ABA 3: RELATÓRIOS DETALHADOS                                  -->
+            <!-- ============================================================== -->
+            <div id="secao-relatorios" class="hidden">
+                <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="border-b border-slate-200 bg-slate-100/70 px-4 pt-3 flex flex-wrap gap-2" id="tabsContainer">
+                        <button onclick="mudarSubAba('fat_setor')" data-aba="fat_setor" class="tab-btn px-4 py-2 text-sm font-semibold rounded-t-lg border-b-2 border-indigo-600 text-indigo-700 bg-white">
+                            Faturamento por Setor
+                        </button>
+                        <button onclick="mudarSubAba('fat_mercadologico')" data-aba="fat_mercadologico" class="tab-btn px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-t-lg">
+                            Por Mercadológico
+                        </button>
+                        <button onclick="mudarSubAba('fat_produto')" data-aba="fat_produto" class="tab-btn px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-t-lg">
+                            Faturamento por Produto
+                        </button>
+                        <button onclick="mudarSubAba('top50_semanal')" data-aba="top50_semanal" class="tab-btn px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-t-lg">
+                            Top 50 Semanal
+                        </button>
+                        <button onclick="mudarSubAba('sem_giro')" data-aba="sem_giro" class="tab-btn px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-t-lg">
+                            Produtos Sem Giro (7d)
+                        </button>
+                        <button onclick="mudarSubAba('avarias')" data-aba="avarias" class="tab-btn px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-t-lg">
+                            Avarias / Perdas
+                        </button>
+                        <button onclick="mudarSubAba('entradas_ofertas')" data-aba="entradas_ofertas" class="tab-btn px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-t-lg">
+                            Entradas do Período
+                        </button>
+                        <button onclick="mudarSubAba('ruptura_loja')" data-aba="ruptura_loja" class="tab-btn px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-t-lg">
+                            Ruptura de Loja
                         </button>
                     </div>
-                </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
-                    <div class="bg-slate-50/80 p-2 rounded-lg border border-slate-100 flex justify-between items-baseline">
+                    <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-3">
+                        <h2 class="text-base font-bold text-slate-800" id="tituloRelatorio">Faturamento por Setor</h2>
+                        
+                        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                            <input type="text" id="buscaTabela" onkeyup="filtrarTabela()" placeholder="Filtrar na tabela..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-full sm:w-56 focus:outline-none focus:border-indigo-500">
+                            <button onclick="exportarExcel()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+                                Exportar Excel
+                            </button>
+                            <button onclick="abrirModalEmail('relatorio')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+                                Enviar E-mail
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table id="tabelaRelatoriosDetalhados" class="w-full text-left border-collapse">
+                            <thead id="theadRelatorio" class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200"></thead>
+                            <tbody id="tbodyRelatorio" class="divide-y divide-slate-100 text-sm text-slate-700">
+                                <tr><td colspan="9" class="p-8 text-center text-slate-400">Entre nesta aba para carregar os dados...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ============================================================== -->
+            <!-- ABA 4: CADASTRO DE USUÁRIOS E PERMISSÕES (ADMIN)               -->
+            <!-- ============================================================== -->
+            <div id="secao-usuarios" class="hidden space-y-4">
+                <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-100 pb-3">
                         <div>
-                            <span class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Fat. Mês Anterior</span>
-                            <div class="text-base font-bold text-blue-600" id="compFat">R$ 0,00</div>
+                            <h2 class="text-base font-bold text-slate-800">Cadastro de Usuários e Permissões de Painéis</h2>
+                            <p class="text-xs text-slate-500">Defina quais seções e sub-abas cada usuário pode visualizar no painel.</p>
                         </div>
-                        <span class="text-[10px] text-slate-400 font-medium" id="compCupons">0 cupons</span>
-                    </div>
-
-                    <div class="bg-slate-50/80 p-2 rounded-lg border border-slate-100 flex justify-between items-baseline">
-                        <div>
-                            <span class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Margem Mês Anterior</span>
-                            <div class="text-base font-bold text-slate-700" id="compMargem">0,0%</div>
-                        </div>
-                        <span class="text-[10px] text-slate-400">Rentabilidade</span>
-                    </div>
-
-                    <div class="bg-slate-50/80 p-2 rounded-lg border border-slate-100 flex justify-between items-baseline">
-                        <div>
-                            <span class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Ticket Mês Anterior</span>
-                            <div class="text-base font-bold text-blue-600" id="compTicket">R$ 0,00</div>
-                        </div>
-                        <span class="text-[10px] text-slate-400">Por Cupom</span>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 3. Quadro Comparativo Ano Anterior -->
-            <section class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
-                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-1.5 pb-1.5 border-b border-slate-100">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h2 class="text-[11px] font-bold uppercase tracking-wide text-slate-700">Comparativo — Mesmo Período (Ano Anterior / YoY)</h2>
-                            <span class="text-[9px] bg-purple-50 text-purple-700 border border-purple-200 px-1.5 py-0.2 rounded font-medium">Mesma Filial Geral</span>
-                        </div>
-                        <p class="text-[10px] text-slate-500 leading-tight">Sincronizado automaticamente com o mesmo período do ano passado.</p>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-1.5 bg-slate-50 p-1 rounded-lg border border-slate-200">
-                        <span class="text-[10px] font-semibold uppercase text-slate-500 ml-1">Período:</span>
-                        <input type="date" id="compAnoDataIni" onchange="recalcularComparativoAnoManual()" class="bg-white border border-slate-300 text-slate-700 text-[10px] rounded px-1.5 py-1 focus:outline-none focus:border-indigo-500">
-                        <span class="text-slate-400 text-[10px]">até</span>
-                        <input type="date" id="compAnoDataFim" onchange="recalcularComparativoAnoManual()" class="bg-white border border-slate-300 text-slate-700 text-[10px] rounded px-1.5 py-1 focus:outline-none focus:border-indigo-500">
-                        <button onclick="recalcularComparativoAnoManual()" class="bg-slate-700 hover:bg-slate-600 text-white text-[10px] font-semibold px-2.5 py-1 rounded transition">
-                            Recalcular
+                        <button onclick="novoUsuarioForm()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">
+                            + Novo Usuário
                         </button>
                     </div>
-                </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
-                    <div class="bg-slate-50/80 p-2 rounded-lg border border-slate-100 flex justify-between items-baseline">
+                    <form id="formUsuario" onsubmit="salvarUsuario(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
                         <div>
-                            <span class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Fat. Ano Anterior</span>
-                            <div class="text-base font-bold text-blue-600" id="compAnoFat">R$ 0,00</div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Usuário (Login)</label>
+                            <input type="text" id="cadLogin" required class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm">
                         </div>
-                        <span class="text-[10px] text-slate-400 font-medium" id="compAnoCupons">0 cupons</span>
-                    </div>
-
-                    <div class="bg-slate-50/80 p-2 rounded-lg border border-slate-100 flex justify-between items-baseline">
                         <div>
-                            <span class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Margem Ano Anterior</span>
-                            <div class="text-base font-bold text-slate-700" id="compAnoMargem">0,0%</div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Nome Completo</label>
+                            <input type="text" id="cadNome" required class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm">
                         </div>
-                        <span class="text-[10px] text-slate-400">Rentabilidade</span>
-                    </div>
-
-                    <div class="bg-slate-50/80 p-2 rounded-lg border border-slate-100 flex justify-between items-baseline">
                         <div>
-                            <span class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Ticket Ano Anterior</span>
-                            <div class="text-base font-bold text-blue-600" id="compAnoTicket">R$ 0,00</div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Senha (deixe vazio p/ manter)</label>
+                            <input type="password" id="cadSenha" autocomplete="new-password" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm">
                         </div>
-                        <span class="text-[10px] text-slate-400">Por Cupom</span>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 4. Card Desempenho por Loja -->
-            <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="px-4 py-2.5 border-b border-slate-100 flex justify-between items-center bg-white">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-base">🏪</span>
-                            <h2 class="text-sm font-bold text-slate-900">Desempenho por Loja</h2>
+                        <div class="flex items-end gap-3">
+                            <div class="flex-1">
+                                <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Perfil</label>
+                                <select id="cadPerfil" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm">
+                                    <option value="USUARIO">Usuário</option>
+                                    <option value="ADMIN">Administrador</option>
+                                </select>
+                            </div>
+                            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 pb-2">
+                                <input type="checkbox" id="cadAtivo" checked class="rounded border-slate-300"> Ativo
+                            </label>
                         </div>
-                        <p class="text-[11px] text-slate-500 leading-tight">Indicadores de faturamento e ticket médio.</p>
-                    </div>
-                    <button onclick="exportarExcelLojas()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition shadow-sm flex items-center gap-1.5">
-                        📊 Excel
-                    </button>
-                </div>
 
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead class="bg-slate-50 text-slate-500 text-[10px] font-bold uppercase border-b border-slate-200">
-                            <tr>
-                                <th class="py-2 px-4">Loja / Cliente</th>
-                                <th class="py-2 px-4">Vendas</th>
-                                <th class="py-2 px-4">Faturamento</th>
-                                <th class="py-2 px-4">Ticket Médio</th>
-                                <th class="py-2 px-4">Part. (%)</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbodyDesempenhoLoja" class="divide-y divide-slate-100 text-xs text-slate-700 leading-tight">
-                            <tr><td colspan="5" class="p-4 text-center text-slate-400 text-xs">Carregando desempenho das lojas...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-        </div>
-
-        <!-- ============================================================== -->
-        <!-- ABA 2: GRÁFICOS ANALÍTICOS                                    -->
-        <!-- ============================================================== -->
-        <div id="secao-graficos" class="hidden space-y-4">
-            <!-- Top 10 Mercadológicos (Separados: Faturamento e Quantidade) -->
-            <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
-                    <div class="flex justify-between items-center mb-2">
-                        <div>
-                            <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700">Top 10 Mercadológicos — Faturamento (Valor)</h3>
-                            <p class="text-[11px] text-slate-400">Ranking por valor total em R$</p>
+                        <!-- Seções Principais Permitidas -->
+                        <div class="md:col-span-4 pt-2 border-t border-slate-200">
+                            <span class="block text-[10px] font-bold uppercase text-slate-600 mb-2">Seções Principais Permitidas</span>
+                            <div class="flex flex-wrap gap-4 text-xs font-medium text-slate-700">
+                                <label class="inline-flex items-center gap-1.5">
+                                    <input type="checkbox" name="permSecao" value="dashboard" checked> Dashboard Executivo
+                                </label>
+                                <label class="inline-flex items-center gap-1.5">
+                                    <input type="checkbox" name="permSecao" value="graficos"> Gráficos Analíticos
+                                </label>
+                                <label class="inline-flex items-center gap-1.5">
+                                    <input type="checkbox" name="permSecao" value="relatorios"> Relatórios Detalhados
+                                </label>
+                            </div>
                         </div>
-                        <span class="text-[10px] bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-semibold">Valor (R$)</span>
-                    </div>
-                    <div class="relative h-72 w-full">
-                        <canvas id="graficoTop10MercFat"></canvas>
-                    </div>
-                </div>
 
-                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
-                    <div class="flex justify-between items-center mb-2">
-                        <div>
-                            <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700">Top 10 Mercadológicos — Quantidade</h3>
-                            <p class="text-[11px] text-slate-400">Ranking por volume de unidades vendidas</p>
+                        <!-- Sub-abas de Relatórios Permitidas -->
+                        <div class="md:col-span-4 pt-2 border-t border-slate-200">
+                            <span class="block text-[10px] font-bold uppercase text-slate-600 mb-2">Sub-abas de Relatórios Permitidas</span>
+                            <div id="listaCheckboxesSubAbas" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-slate-700"></div>
                         </div>
-                        <span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-semibold">Quantidade</span>
-                    </div>
-                    <div class="relative h-72 w-full">
-                        <canvas id="graficoTop10MercQtd"></canvas>
-                    </div>
-                </div>
-            </section>
 
-            <!-- Top 10 Produtos (Valor vs Quantidade) -->
-            <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
-                    <div class="flex justify-between items-center mb-2">
-                        <div>
-                            <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700">Top 10 Produtos — por Faturamento (Valor)</h3>
-                            <p class="text-[11px] text-slate-400">Ranking por valor total em R$</p>
+                        <div class="md:col-span-4 flex justify-end gap-2 pt-2">
+                            <button type="button" onclick="novoUsuarioForm()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-100">
+                                Limpar
+                            </button>
+                            <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg">
+                                Salvar Usuário
+                            </button>
                         </div>
-                        <span class="text-[10px] bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-semibold">Valor (R$)</span>
-                    </div>
-                    <div class="relative h-64 w-full">
-                        <canvas id="graficoTop10Produtos"></canvas>
-                    </div>
-                </div>
+                    </form>
 
-                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
-                    <div class="flex justify-between items-center mb-2">
-                        <div>
-                            <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700">Top 10 Produtos — por Quantidade</h3>
-                            <p class="text-[11px] text-slate-400">Ranking por volume de unidades vendidas</p>
-                        </div>
-                        <span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-semibold">Quantidade</span>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50 text-slate-500 text-[10px] font-bold uppercase border-b border-slate-200">
+                                <tr>
+                                    <th class="py-2 px-3">Usuário</th>
+                                    <th class="py-2 px-3">Nome</th>
+                                    <th class="py-2 px-3">Perfil</th>
+                                    <th class="py-2 px-3">Seções</th>
+                                    <th class="py-2 px-3">Sub-abas</th>
+                                    <th class="py-2 px-3">Status</th>
+                                    <th class="py-2 px-3">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyUsuarios" class="divide-y divide-slate-100 text-xs text-slate-700">
+                                <tr><td colspan="7" class="p-4 text-center text-slate-400">Carregando usuários...</td></tr>
+                            </tbody>
+                        </table>
                     </div>
-                    <div class="relative h-64 w-full">
-                        <canvas id="graficoTop10Qtd"></canvas>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Gráficos Secundários (Departamento SZD + Últimos 30 Dias Consolidado) -->
-            <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
-                    <div class="flex justify-between items-center mb-2">
-                        <div>
-                            <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700">Vendas por Departamento</h3>
-                            <p class="text-[11px] text-slate-400">Participação por departamento (SZD)</p>
-                        </div>
-                        <span class="text-[10px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-semibold">Departamento</span>
-                    </div>
-                    <div class="relative h-64 w-full">
-                        <canvas id="graficoDepartamento"></canvas>
-                    </div>
-                </div>
-
-                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
-                    <div class="flex justify-between items-center mb-2">
-                        <div>
-                            <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700">Faturamento — Últimos 30 Dias (Consolidado)</h3>
-                            <p class="text-[11px] text-slate-400">Evolução diária de vendas</p>
-                        </div>
-                        <span class="text-[10px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded font-semibold">Consolidado</span>
-                    </div>
-                    <div class="relative h-64 w-full">
-                        <canvas id="graficoFat30Dias"></canvas>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Faturamento Últimos 30 Dias por Filial (Filial 01 e Filial 02) -->
-            <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
-                    <div class="flex justify-between items-center mb-2">
-                        <div>
-                            <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700">Faturamento — Últimos 30 Dias (Filial 01)</h3>
-                            <p class="text-[11px] text-slate-400">Evolução diária — Matriz / Loja 01</p>
-                        </div>
-                        <span class="text-[10px] bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-semibold">Filial 01</span>
-                    </div>
-                    <div class="relative h-64 w-full">
-                        <canvas id="graficoFat30DiasF01"></canvas>
-                    </div>
-                </div>
-
-                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
-                    <div class="flex justify-between items-center mb-2">
-                        <div>
-                            <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700">Faturamento — Últimos 30 Dias (Filial 02)</h3>
-                            <p class="text-[11px] text-slate-400">Evolução diária — Filial 02</p>
-                        </div>
-                        <span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-semibold">Filial 02</span>
-                    </div>
-                    <div class="relative h-64 w-full">
-                        <canvas id="graficoFat30DiasF02"></canvas>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Gráfico Único Mensal Agrupado por Filial — Últimos 6 Meses -->
-            <section class="grid grid-cols-1 gap-4">
-                <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
-                    <div class="flex justify-between items-center mb-2">
-                        <div>
-                            <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700">Faturamento Mensal por Filial — Últimos 6 Meses</h3>
-                            <p class="text-[11px] text-slate-400">Comparativo mensal lado a lado entre Filial 01 e Filial 02</p>
-                        </div>
-                        <span class="text-[10px] bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-semibold">Últimos 6 Meses</span>
-                    </div>
-                    <div class="relative h-72 w-full">
-                        <canvas id="graficoFat6MesesFilial"></canvas>
-                    </div>
-                </div>
-            </section>
-        </div>
-
-        <!-- ============================================================== -->
-        <!-- ABA 3: RELATÓRIOS DETALHADOS                                  -->
-        <!-- ============================================================== -->
-        <div id="secao-relatorios" class="hidden">
-            <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                <!-- Sub-abas de Relatórios -->
-                <div class="border-b border-slate-200 bg-slate-100/70 px-4 pt-3 flex flex-wrap gap-2" id="tabsContainer">
-                    <button onclick="mudarSubAba('fat_setor')" data-aba="fat_setor" class="tab-btn px-4 py-2 text-sm font-semibold rounded-t-lg border-b-2 border-indigo-600 text-indigo-700 bg-white">
-                        Faturamento por Setor
-                    </button>
-                    <button onclick="mudarSubAba('fat_mercadologico')" data-aba="fat_mercadologico" class="tab-btn px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-t-lg">
-                        Por Mercadológico
-                    </button>
-                    <button onclick="mudarSubAba('fat_produto')" data-aba="fat_produto" class="tab-btn px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-t-lg">
-                        Faturamento por Produto
-                    </button>
-                    <button onclick="mudarSubAba('top50_semanal')" data-aba="top50_semanal" class="tab-btn px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-t-lg">
-                        Top 50 Semanal
-                    </button>
-                    <button onclick="mudarSubAba('sem_giro')" data-aba="sem_giro" class="tab-btn px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-t-lg">
-                        Produtos Sem Giro (7d)
-                    </button>
-                    <button onclick="mudarSubAba('avarias')" data-aba="avarias" class="tab-btn px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-t-lg">
-                        Avarias / Perdas
-                    </button>
-                    <button onclick="mudarSubAba('entradas_ofertas')" data-aba="entradas_ofertas" class="tab-btn px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-t-lg">
-                        Entradas do Período
-                    </button>
-                    <button onclick="mudarSubAba('ruptura_loja')" data-aba="ruptura_loja" class="tab-btn px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-t-lg">
-                        Ruptura de Loja
-                    </button>
-                </div>
-
-                <!-- Barra de Ações da Tabela -->
-                <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-3">
-                    <h2 class="text-base font-bold text-slate-800" id="tituloRelatorio">Faturamento por Setor</h2>
-                    
-                    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                        <input type="text" id="buscaTabela" onkeyup="filtrarTabela()" placeholder="Filtrar na tabela..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-full sm:w-56 focus:outline-none focus:border-indigo-500">
-                        <button onclick="exportarExcel()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
-                            Exportar Excel
-                        </button>
-                        <button onclick="abrirModalEmail('relatorio')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
-                            Enviar E-mail
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Tabela Dinâmica -->
-                <div class="overflow-x-auto">
-                    <table id="tabelaRelatoriosDetalhados" class="w-full text-left border-collapse">
-                        <thead id="theadRelatorio" class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200"></thead>
-                        <tbody id="tbodyRelatorio" class="divide-y divide-slate-100 text-sm text-slate-700">
-                            <tr><td colspan="9" class="p-8 text-center text-slate-400">Entre nesta aba para carregar os dados...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-        </div>
-    </main>
+                </section>
+            </div>
+        </main>
+    </div>
 
     <!-- Modal de Envio de E-mail -->
     <div id="modalEmail" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
@@ -475,11 +605,21 @@
 
     <script>
         // ==========================================================
-        // CONFIGURAÇÕES DE CONEXÃO E AUTENTICAÇÃO PROTHEUS
+        // CONFIGURAÇÃO DO GATEWAY REST (SEM CREDENCIAIS OU ROTAS FIXAS)
         // ==========================================================
-        const API_BASE = 'https://201.56.148.140:8332/rest/api/v1/painel';
-        const USUARIO_PROTHEUS = 'jedeann';
-        const SENHA_PROTHEUS   = 'Jeda@123';
+        const GATEWAY_URL = 'https://201.56.148.140:8332/rest/api/v1/painel';
+
+        // Sessão em memória/sessionStorage (apenas token e permissões recebidas do backend)
+        let sessaoAtual = {
+            token: '',
+            usuario: '',
+            nome: '',
+            perfil: 'USUARIO',
+            secoes: [],
+            subabas: []
+        };
+
+        let listaUsuariosAdmin = [];
 
         // ==========================================================
         // VARIÁVEIS GLOBAIS, CACHE EM MEMÓRIA NO FRONT E ABORT CONTROLLERS
@@ -494,15 +634,13 @@
         let abaAtual = 'fat_setor';
         let modoEnvioEmail = 'relatorio';
 
-        // Controllers para cancelar requisições pendentes ao mudar filtro ou aba
         let ctrlDashboard  = null;
         let ctrlGraficos   = null;
         let ctrlRelatorios = null;
 
-        // Assinaturas de filtro já carregadas (cada aba só consulta ao entrar se o filtro mudou)
         let assinaturaDashboardCarregada = '';
         let assinaturaGraficosCarregada  = '';
-        const cacheSubAbasMemoria        = {}; // { [aba]: { assinatura: '...', dados: [...] } }
+        const cacheSubAbasMemoria        = {};
 
         let dadosGlobais      = [];
         let dadosLojasGlobais = [];
@@ -626,7 +764,162 @@
         };
 
         // ==========================================================
-        // HELPERS DE FILTRO E FETCH BLINDADO
+        // COMUNICAÇÃO CENTRALIZADA COM O BACKEND PROTHEUS
+        // ==========================================================
+        async function invocarBackend(acao, payload = {}, signal = undefined) {
+            const headers = { 'Content-Type': 'application/json' };
+            if (sessaoAtual.token) {
+                headers['Authorization'] = `Bearer ${sessaoAtual.token}`;
+            }
+
+            const res = await fetch(GATEWAY_URL, {
+                method: 'POST',
+                headers: headers,
+                body: JSON.stringify({
+                    acao: acao,
+                    ...payload
+                }),
+                signal: signal
+            });
+
+            if (res.status === 401) {
+                sairSessao('Sessão expirada. Faça login novamente.');
+                throw new Error('Sessão expirada');
+            }
+
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
+
+            return await res.json();
+        }
+
+        async function consultarDadosProtheus(tipoConsulta, params = {}, signal = undefined) {
+            const json = await invocarBackend('consultar', {
+                consulta: tipoConsulta,
+                ...params
+            }, signal);
+
+            if (!json || typeof json !== 'object') {
+                return { success: false, data: [] };
+            }
+            return {
+                success: Boolean(json.success),
+                data: Array.isArray(json.data) ? json.data : []
+            };
+        }
+
+        // ==========================================================
+        // AUTENTICAÇÃO E CONTROLE DE PERMISSÕES
+        // ==========================================================
+        async function efetuarLogin(event) {
+            event.preventDefault();
+            const usuario = document.getElementById('loginUsuario').value.trim();
+            const senha   = document.getElementById('loginSenha').value;
+            const erroEl  = document.getElementById('erroLogin');
+            const btn     = document.getElementById('btnEntrar');
+
+            erroEl.classList.add('hidden');
+            btn.disabled = true;
+            btn.innerText = 'Validando...';
+
+            try {
+                const resp = await invocarBackend('autenticar', { usuario, senha });
+                if (!resp || !resp.success || !resp.token) {
+                    throw new Error(resp?.mensagem || 'Usuário ou senha inválidos.');
+                }
+
+                sessaoAtual = {
+                    token: resp.token,
+                    usuario: resp.usuario || usuario,
+                    nome: resp.nome || usuario,
+                    perfil: (resp.perfil || 'USUARIO').toUpperCase(),
+                    secoes: Array.isArray(resp.secoes) ? resp.secoes : ['dashboard'],
+                    subabas: Array.isArray(resp.subabas) ? resp.subabas : Object.keys(CONFIG_ABAS)
+                };
+
+                sessionStorage.setItem('painel_sessao', JSON.stringify(sessaoAtual));
+                document.getElementById('loginSenha').value = '';
+                ativarInterfaceAutenticada();
+            } catch (err) {
+                erroEl.innerText = err.message || 'Falha ao autenticar no servidor.';
+                erroEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Entrar no Painel';
+            }
+        }
+
+        function sairSessao(mensagem = '') {
+            sessaoAtual = { token: '', usuario: '', nome: '', perfil: 'USUARIO', secoes: [], subabas: [] };
+            sessionStorage.removeItem('painel_sessao');
+            limparCacheAbasFront();
+            document.getElementById('appContainer').classList.add('hidden');
+            document.getElementById('telaLogin').classList.remove('hidden');
+            if (mensagem) {
+                const erroEl = document.getElementById('erroLogin');
+                erroEl.innerText = mensagem;
+                erroEl.classList.remove('hidden');
+            }
+        }
+
+        function podeVerSecao(secao) {
+            if (secao === 'usuarios') return sessaoAtual.perfil === 'ADMIN';
+            return sessaoAtual.secoes.includes(secao);
+        }
+
+        function podeVerSubAba(aba) {
+            return sessaoAtual.subabas.includes(aba);
+        }
+
+        function ativarInterfaceAutenticada() {
+            document.getElementById('telaLogin').classList.add('hidden');
+            document.getElementById('appContainer').classList.remove('hidden');
+
+            document.getElementById('nomeUsuarioLogado').innerText = sessaoAtual.nome;
+            document.getElementById('badgePerfilUsuario').innerText = sessaoAtual.perfil;
+
+            // Aplica permissões nas abas principais
+            document.querySelectorAll('.nav-secao-btn').forEach(btn => {
+                const sec = btn.dataset.secao;
+                if (podeVerSecao(sec)) {
+                    btn.classList.remove('hidden');
+                } else {
+                    btn.classList.add('hidden');
+                }
+            });
+
+            // Aplica permissões nas sub-abas de relatórios
+            const subAbasPermitidas = Object.keys(CONFIG_ABAS).filter(k => podeVerSubAba(k));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (podeVerSubAba(btn.dataset.aba)) {
+                    btn.classList.remove('hidden');
+                } else {
+                    btn.classList.add('hidden');
+                }
+            });
+
+            if (subAbasPermitidas.length > 0 && !podeVerSubAba(abaAtual)) {
+                abaAtual = subAbasPermitidas[0];
+            }
+
+            const secoesPermitidas = ['dashboard', 'graficos', 'relatorios'].filter(s => podeVerSecao(s));
+            const primeiraSecao = secoesPermitidas[0] || 'dashboard';
+
+            const hoje = obterDataHojeISO();
+            if (!document.getElementById('filtroDataIni').value) {
+                document.getElementById('filtroDataIni').value = hoje;
+                document.getElementById('filtroDataFim').value = hoje;
+                sincronizarDatasComparativas();
+            }
+
+            atualizarDisplayTimer();
+            iniciarTimerAutoRefresh();
+            mudarSecaoPrincipal(primeiraSecao);
+        }
+
+        // ==========================================================
+        // HELPERS DE FILTRO E CACHE
         // ==========================================================
         function getAssinaturaFiltroAtual() {
             const dtIni  = document.getElementById('filtroDataIni').value;
@@ -641,25 +934,6 @@
             Object.keys(cacheSubAbasMemoria).forEach(k => delete cacheSubAbasMemoria[k]);
         }
 
-        async function fetchProtheusJson(url, signal) {
-            const res = await fetch(url, {
-                method: 'GET',
-                headers: getHeadersAuth(),
-                signal: signal
-            });
-            if (!res.ok) {
-                throw new Error(`HTTP ${res.status}`);
-            }
-            const json = await res.json();
-            if (!json || typeof json !== 'object') {
-                return { success: false, data: [] };
-            }
-            return {
-                success: Boolean(json.success),
-                data: Array.isArray(json.data) ? json.data : []
-            };
-        }
-
         // ==========================================================
         // CONTROLE DO TIMER AUTOMÁTICO (3 MINUTOS)
         // ==========================================================
@@ -667,14 +941,14 @@
             if (timerIntervalId) clearInterval(timerIntervalId);
 
             timerIntervalId = setInterval(() => {
-                if (!autoRefreshAtivo) return;
+                if (!autoRefreshAtivo || !sessaoAtual.token) return;
 
                 segundosRestantes--;
 
                 if (segundosRestantes <= 0) {
                     segundosRestantes = INTERVALO_REFRESH_SEG;
                     const modalAberto = !document.getElementById('modalEmail').classList.contains('hidden');
-                    if (!modalAberto && !document.hidden) {
+                    if (!modalAberto && !document.hidden && secaoPrincipalAtual !== 'usuarios') {
                         carregarDadosAPI(true);
                     }
                 }
@@ -713,47 +987,39 @@
         }
 
         // ==========================================================
-        // NAVEGAÇÃO ENTRE ABAS (ATUALIZA SOMENTE QUANDO ENTRA NELAS)
+        // NAVEGAÇÃO ENTRE ABAS
         // ==========================================================
         function mudarSecaoPrincipal(secao) {
+            if (!podeVerSecao(secao)) return;
             secaoPrincipalAtual = secao;
 
-            const secDash = document.getElementById('secao-dashboard');
-            const secGraf = document.getElementById('secao-graficos');
-            const secRel  = document.getElementById('secao-relatorios');
+            ['dashboard', 'graficos', 'relatorios', 'usuarios'].forEach(s => {
+                document.getElementById(`secao-${s}`)?.classList.add('hidden');
+                const btn = document.getElementById(`nav-${s}`);
+                if (btn) {
+                    btn.className = s === 'usuarios'
+                        ? 'nav-secao-btn px-5 py-2.5 text-sm font-medium rounded-t-lg text-amber-300 hover:text-white hover:bg-slate-700/60 transition'
+                        : 'nav-secao-btn px-5 py-2.5 text-sm font-medium rounded-t-lg text-slate-300 hover:text-white hover:bg-slate-700/60 transition';
+                }
+            });
 
-            const btnDash = document.getElementById('nav-dashboard');
-            const btnGraf = document.getElementById('nav-graficos');
-            const btnRel  = document.getElementById('nav-relatorios');
-
-            secDash.classList.add('hidden');
-            secGraf.classList.add('hidden');
-            secRel.classList.add('hidden');
-
-            const inactiveClass = 'px-5 py-2.5 text-sm font-medium rounded-t-lg text-slate-300 hover:text-white hover:bg-slate-700/60 transition';
-            const activeClass   = 'px-5 py-2.5 text-sm font-semibold rounded-t-lg bg-slate-50 text-indigo-700 border-t-2 border-indigo-500 transition';
-
-            btnDash.className = inactiveClass;
-            btnGraf.className = inactiveClass;
-            btnRel.className  = inactiveClass;
+            document.getElementById(`secao-${secao}`)?.classList.remove('hidden');
+            const btnAtivo = document.getElementById(`nav-${secao}`);
+            if (btnAtivo) {
+                btnAtivo.className = 'nav-secao-btn px-5 py-2.5 text-sm font-semibold rounded-t-lg bg-slate-50 text-indigo-700 border-t-2 border-indigo-500 transition';
+            }
 
             const assinatura = getAssinaturaFiltroAtual();
 
             if (secao === 'dashboard') {
-                secDash.classList.remove('hidden');
-                btnDash.className = activeClass;
                 if (assinaturaDashboardCarregada !== assinatura) {
                     carregarSecaoDashboard(false);
                 }
             } else if (secao === 'graficos') {
-                secGraf.classList.remove('hidden');
-                btnGraf.className = activeClass;
                 if (assinaturaGraficosCarregada !== assinatura) {
                     carregarGraficosDashboard(false);
                 }
             } else if (secao === 'relatorios') {
-                secRel.classList.remove('hidden');
-                btnRel.className = activeClass;
                 const cacheSub = cacheSubAbasMemoria[abaAtual];
                 if (!cacheSub || cacheSub.assinatura !== assinatura) {
                     carregarTabelaAba(false);
@@ -767,11 +1033,15 @@
                         filtrarTabela();
                     }
                 }
+            } else if (secao === 'usuarios') {
+                carregarUsuariosAdmin();
             }
         }
 
         function mudarSubAba(novaAba) {
+            if (!podeVerSubAba(novaAba)) return;
             abaAtual = novaAba;
+
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 if (btn.dataset.aba === novaAba) {
                     btn.className = 'tab-btn px-4 py-2 text-sm font-semibold rounded-t-lg border-b-2 border-indigo-600 text-indigo-700 bg-white';
@@ -855,28 +1125,24 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
-            const hoje = obterDataHojeISO();
-            document.getElementById('filtroFilial').value = '';
-            document.getElementById('filtroDataIni').value = hoje;
-            document.getElementById('filtroDataFim').value = hoje;
-            sincronizarDatasComparativas();
-            atualizarDisplayTimer();
+            renderizarCheckboxesSubAbasForm();
 
-            // Carrega exclusivamente a aba ativa no momento (Dashboard Executivo)
-            carregarSecaoDashboard(false);
-            iniciarTimerAutoRefresh();
+            const salva = sessionStorage.getItem('painel_sessao');
+            if (salva) {
+                try {
+                    const parsed = JSON.parse(salva);
+                    if (parsed && parsed.token) {
+                        sessaoAtual = parsed;
+                        ativarInterfaceAutenticada();
+                        return;
+                    }
+                } catch (_) {}
+            }
+            document.getElementById('telaLogin').classList.remove('hidden');
         });
 
-        function getHeadersAuth() {
-            const credentials = btoa(`${USUARIO_PROTHEUS}:${SENHA_PROTHEUS}`);
-            return {
-                'Authorization': `Basic ${credentials}`,
-                'Content-Type': 'application/json'
-            };
-        }
-
-        // Atualiza somente a aba atualmente visível e invalida as demais para carregamento sob demanda
         async function carregarDadosAPI(forcarAtualizacao = false) {
+            if (!sessaoAtual.token) return;
             segundosRestantes = INTERVALO_REFRESH_SEG;
             atualizarDisplayTimer();
 
@@ -888,6 +1154,8 @@
                 await carregarGraficosDashboard(forcarAtualizacao);
             } else if (secaoPrincipalAtual === 'relatorios') {
                 await carregarTabelaAba(forcarAtualizacao);
+            } else if (secaoPrincipalAtual === 'usuarios') {
+                await carregarUsuariosAdmin();
             }
         }
 
@@ -895,6 +1163,7 @@
         // SEÇÃO 1: DASHBOARD EXECUTIVO
         // ==========================================================
         async function carregarSecaoDashboard(forcar = false) {
+            if (!podeVerSecao('dashboard')) return;
             if (ctrlDashboard) ctrlDashboard.abort();
             ctrlDashboard = new AbortController();
             const signal = ctrlDashboard.signal;
@@ -925,13 +1194,11 @@
             const dtIni  = document.getElementById('filtroDataIni').value.replaceAll('-', '');
             const dtFim  = document.getElementById('filtroDataFim').value.replaceAll('-', '');
             const filial = document.getElementById('filtroFilial').value;
-            const qForce = forcar ? '&force=1' : '';
 
             try {
-                const json = await fetchProtheusJson(
-                    `${API_BASE}/relatorios?tipo=resumo_faturamento&dataIni=${dtIni}&dataFim=${dtFim}&filial=${filial}${qForce}`,
-                    signal
-                );
+                const json = await consultarDadosProtheus('resumo_faturamento', {
+                    dataIni: dtIni, dataFim: dtFim, filial: filial, force: forcar ? 1 : 0
+                }, signal);
 
                 let cuponsAtual = 0;
                 if (json.success && json.data.length > 0 && json.data[0]) {
@@ -966,15 +1233,13 @@
             const dtIni  = document.getElementById('compDataIni').value.replaceAll('-', '');
             const dtFim  = document.getElementById('compDataFim').value.replaceAll('-', '');
             const filial = document.getElementById('filtroFilial').value;
-            const qForce = forcar ? '&force=1' : '';
 
             if (!dtIni || !dtFim) return;
 
             try {
-                const json = await fetchProtheusJson(
-                    `${API_BASE}/relatorios?tipo=resumo_faturamento&dataIni=${dtIni}&dataFim=${dtFim}&filial=${filial}${qForce}`,
-                    signal
-                );
+                const json = await consultarDadosProtheus('resumo_faturamento', {
+                    dataIni: dtIni, dataFim: dtFim, filial: filial, force: forcar ? 1 : 0
+                }, signal);
 
                 let cupons = 0;
                 if (json.success && json.data.length > 0 && json.data[0]) {
@@ -1009,15 +1274,13 @@
             const dtIni  = document.getElementById('compAnoDataIni').value.replaceAll('-', '');
             const dtFim  = document.getElementById('compAnoDataFim').value.replaceAll('-', '');
             const filial = document.getElementById('filtroFilial').value;
-            const qForce = forcar ? '&force=1' : '';
 
             if (!dtIni || !dtFim) return;
 
             try {
-                const json = await fetchProtheusJson(
-                    `${API_BASE}/relatorios?tipo=resumo_faturamento&dataIni=${dtIni}&dataFim=${dtFim}&filial=${filial}${qForce}`,
-                    signal
-                );
+                const json = await consultarDadosProtheus('resumo_faturamento', {
+                    dataIni: dtIni, dataFim: dtFim, filial: filial, force: forcar ? 1 : 0
+                }, signal);
 
                 let cupons = 0;
                 if (json.success && json.data.length > 0 && json.data[0]) {
@@ -1074,14 +1337,12 @@
         async function carregarDesempenhoLoja(signal, forcar = false) {
             const dtIni  = document.getElementById('filtroDataIni').value.replaceAll('-', '');
             const dtFim  = document.getElementById('filtroDataFim').value.replaceAll('-', '');
-            const qForce = forcar ? '&force=1' : '';
             const tbody  = document.getElementById('tbodyDesempenhoLoja');
 
             try {
-                const json = await fetchProtheusJson(
-                    `${API_BASE}/relatorios?tipo=desempenho_loja&dataIni=${dtIni}&dataFim=${dtFim}${qForce}`,
-                    signal
-                );
+                const json = await consultarDadosProtheus('desempenho_loja', {
+                    dataIni: dtIni, dataFim: dtFim, force: forcar ? 1 : 0
+                }, signal);
 
                 dadosLojasGlobais = json.data || [];
 
@@ -1125,9 +1386,10 @@
         }
 
         // ==========================================================
-        // SEÇÃO 2: GRÁFICOS ANALÍTICOS (EM LOTES)
+        // SEÇÃO 2: GRÁFICOS ANALÍTICOS
         // ==========================================================
         async function carregarGraficosDashboard(forcar = false) {
+            if (!podeVerSecao('graficos')) return;
             if (ctrlGraficos) ctrlGraficos.abort();
             ctrlGraficos = new AbortController();
             const signal = ctrlGraficos.signal;
@@ -1136,15 +1398,14 @@
             const dtIni      = document.getElementById('filtroDataIni').value.replaceAll('-', '');
             const dtFim      = document.getElementById('filtroDataFim').value.replaceAll('-', '');
             const filial     = document.getElementById('filtroFilial').value;
-            const qForce     = forcar ? '&force=1' : '';
+            const fFlag      = forcar ? 1 : 0;
 
             try {
-                // Lote 1: rankings e departamento
                 const [rMerc, rTop10, rTop10Q, rDepto] = await Promise.allSettled([
-                    fetchProtheusJson(`${API_BASE}/relatorios?tipo=fat_mercadologico&dataIni=${dtIni}&dataFim=${dtFim}&filial=${filial}${qForce}`, signal),
-                    fetchProtheusJson(`${API_BASE}/relatorios?tipo=top10_produtos&dataIni=${dtIni}&dataFim=${dtFim}&filial=${filial}${qForce}`, signal),
-                    fetchProtheusJson(`${API_BASE}/relatorios?tipo=top10_qtd&dataIni=${dtIni}&dataFim=${dtFim}&filial=${filial}${qForce}`, signal),
-                    fetchProtheusJson(`${API_BASE}/relatorios?tipo=fat_setor&dataIni=${dtIni}&dataFim=${dtFim}&filial=${filial}${qForce}`, signal)
+                    consultarDadosProtheus('fat_mercadologico', { dataIni: dtIni, dataFim: dtFim, filial, force: fFlag }, signal),
+                    consultarDadosProtheus('top10_produtos', { dataIni: dtIni, dataFim: dtFim, filial, force: fFlag }, signal),
+                    consultarDadosProtheus('top10_qtd', { dataIni: dtIni, dataFim: dtFim, filial, force: fFlag }, signal),
+                    consultarDadosProtheus('fat_setor', { dataIni: dtIni, dataFim: dtFim, filial, force: fFlag }, signal)
                 ]);
 
                 if (signal.aborted) return;
@@ -1154,11 +1415,10 @@
                 renderizarGraficoTop10Qtd(rTop10Q.status === 'fulfilled' ? rTop10Q.value.data : []);
                 renderizarGraficoDepartamento(rDepto.status === 'fulfilled' ? rDepto.value.data : []);
 
-                // Lote 2: séries de 30 dias + gráfico mensal agrupado por filial (últimos 6 meses)
                 const [r30D, r30DF01, r30DF02] = await Promise.allSettled([
-                    fetchProtheusJson(`${API_BASE}/relatorios?tipo=fat_30_dias&dataFim=${dtFim}&filial=${filial}${qForce}`, signal),
-                    fetchProtheusJson(`${API_BASE}/relatorios?tipo=fat_30_dias&dataFim=${dtFim}&filial=01${qForce}`, signal),
-                    fetchProtheusJson(`${API_BASE}/relatorios?tipo=fat_30_dias&dataFim=${dtFim}&filial=02${qForce}`, signal),
+                    consultarDadosProtheus('fat_30_dias', { dataFim: dtFim, filial, force: fFlag }, signal),
+                    consultarDadosProtheus('fat_30_dias', { dataFim: dtFim, filial: '01', force: fFlag }, signal),
+                    consultarDadosProtheus('fat_30_dias', { dataFim: dtFim, filial: '02', force: fFlag }, signal),
                     carregarGrafico6MesesPorFilial(signal, forcar)
                 ]);
 
@@ -1219,13 +1479,13 @@
 
         async function carregarGrafico6MesesPorFilial(signal, forcar = false) {
             const intervalos = obterIntervalosUltimos6Meses();
-            const qForce = forcar ? '&force=1' : '';
+            const fFlag = forcar ? 1 : 0;
 
             const reqsF01 = intervalos.map(m =>
-                fetchProtheusJson(`${API_BASE}/relatorios?tipo=resumo_faturamento&dataIni=${m.dataIni}&dataFim=${m.dataFim}&filial=01${qForce}`, signal)
+                consultarDadosProtheus('resumo_faturamento', { dataIni: m.dataIni, dataFim: m.dataFim, filial: '01', force: fFlag }, signal)
             );
             const reqsF02 = intervalos.map(m =>
-                fetchProtheusJson(`${API_BASE}/relatorios?tipo=resumo_faturamento&dataIni=${m.dataIni}&dataFim=${m.dataFim}&filial=02${qForce}`, signal)
+                consultarDadosProtheus('resumo_faturamento', { dataIni: m.dataIni, dataFim: m.dataFim, filial: '02', force: fFlag }, signal)
             );
 
             const [resF01, resF02] = await Promise.all([
@@ -1283,15 +1543,9 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    interaction: {
-                        mode: 'index',
-                        intersect: false
-                    },
+                    interaction: { mode: 'index', intersect: false },
                     plugins: {
-                        legend: {
-                            position: 'top',
-                            labels: { boxWidth: 12, font: { size: 11 } }
-                        },
+                        legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } },
                         tooltip: {
                             callbacks: {
                                 label: (context) => ` ${context.dataset.label}: R$ ${Number(context.raw || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
@@ -1304,16 +1558,10 @@
                         }
                     },
                     scales: {
-                        x: {
-                            grid: { display: false },
-                            ticks: { font: { size: 11, weight: 'bold' } }
-                        },
+                        x: { grid: { display: false }, ticks: { font: { size: 11, weight: 'bold' } } },
                         y: {
                             beginAtZero: true,
-                            ticks: {
-                                font: { size: 10 },
-                                callback: (val) => 'R$ ' + Number(val).toLocaleString('pt-BR')
-                            }
+                            ticks: { font: { size: 10 }, callback: (val) => 'R$ ' + Number(val).toLocaleString('pt-BR') }
                         }
                     }
                 }
@@ -1578,10 +1826,7 @@
                         x: { grid: { display: false }, ticks: { font: { size: 10 } } },
                         y: {
                             beginAtZero: true,
-                            ticks: {
-                                font: { size: 10 },
-                                callback: (val) => 'R$ ' + Number(val).toLocaleString('pt-BR')
-                            }
+                            ticks: { font: { size: 10 }, callback: (val) => 'R$ ' + Number(val).toLocaleString('pt-BR') }
                         }
                     }
                 }
@@ -1592,6 +1837,7 @@
         // SEÇÃO 3: TABELAS DA ABA DE RELATÓRIOS DETALHADOS
         // ==========================================================
         async function carregarTabelaAba(forcar = false) {
+            if (!podeVerSecao('relatorios') || !podeVerSubAba(abaAtual)) return;
             if (ctrlRelatorios) ctrlRelatorios.abort();
             ctrlRelatorios = new AbortController();
             const signal = ctrlRelatorios.signal;
@@ -1607,13 +1853,11 @@
             const dtIni  = document.getElementById('filtroDataIni').value.replaceAll('-', '');
             const dtFim  = document.getElementById('filtroDataFim').value.replaceAll('-', '');
             const filial = document.getElementById('filtroFilial').value;
-            const qForce = forcar ? '&force=1' : '';
 
             try {
-                const jsonTabela = await fetchProtheusJson(
-                    `${API_BASE}/relatorios?tipo=${abaSolicitada}&dataIni=${dtIni}&dataFim=${dtFim}&filial=${filial}${qForce}`,
-                    signal
-                );
+                const jsonTabela = await consultarDadosProtheus(abaSolicitada, {
+                    dataIni: dtIni, dataFim: dtFim, filial: filial, force: forcar ? 1 : 0
+                }, signal);
 
                 if (signal.aborted) return;
 
@@ -1637,7 +1881,7 @@
             } catch (error) {
                 if (error.name !== 'AbortError') {
                     console.error('Falha na integração Protheus:', error);
-                    document.getElementById('tbodyRelatorio').innerHTML = `<tr><td colspan="${config.colunas.length}" class="p-8 text-center text-red-500">Falha de conexão ou autenticação com o servidor Protheus.</td></tr>`;
+                    document.getElementById('tbodyRelatorio').innerHTML = `<tr><td colspan="${config.colunas.length}" class="p-8 text-center text-red-500">Falha de conexão ou permissão com o servidor Protheus.</td></tr>`;
                 }
             }
         }
@@ -1673,7 +1917,112 @@
         }
 
         // ==========================================================
-        // MODAL E ENVIO DE E-MAIL (DASHBOARD COMPLETO + RELATÓRIOS)
+        // SEÇÃO 4: CADASTRO DE USUÁRIOS E PERMISSÕES (ADMIN)
+        // ==========================================================
+        function renderizarCheckboxesSubAbasForm() {
+            const container = document.getElementById('listaCheckboxesSubAbas');
+            if (!container) return;
+            container.innerHTML = Object.entries(CONFIG_ABAS).map(([chave, cfg]) => `
+                <label class="inline-flex items-center gap-1.5">
+                    <input type="checkbox" name="permSubAba" value="${chave}" checked> ${cfg.titulo}
+                </label>
+            `).join('');
+        }
+
+        function novoUsuarioForm() {
+            document.getElementById('cadLogin').value = '';
+            document.getElementById('cadLogin').readOnly = false;
+            document.getElementById('cadNome').value = '';
+            document.getElementById('cadSenha').value = '';
+            document.getElementById('cadPerfil').value = 'USUARIO';
+            document.getElementById('cadAtivo').checked = true;
+            document.querySelectorAll('input[name="permSecao"]').forEach(cb => cb.checked = cb.value === 'dashboard');
+            document.querySelectorAll('input[name="permSubAba"]').forEach(cb => cb.checked = true);
+        }
+
+        function editarUsuarioForm(login) {
+            const u = listaUsuariosAdmin.find(item => item.usuario === login);
+            if (!u) return;
+
+            document.getElementById('cadLogin').value = u.usuario;
+            document.getElementById('cadLogin').readOnly = true;
+            document.getElementById('cadNome').value = u.nome || '';
+            document.getElementById('cadSenha').value = '';
+            document.getElementById('cadPerfil').value = (u.perfil || 'USUARIO').toUpperCase();
+            document.getElementById('cadAtivo').checked = u.ativo !== false;
+
+            const secoesUser = Array.isArray(u.secoes) ? u.secoes : [];
+            document.querySelectorAll('input[name="permSecao"]').forEach(cb => {
+                cb.checked = secoesUser.includes(cb.value);
+            });
+
+            const subabasUser = Array.isArray(u.subabas) ? u.subabas : [];
+            document.querySelectorAll('input[name="permSubAba"]').forEach(cb => {
+                cb.checked = subabasUser.includes(cb.value);
+            });
+        }
+
+        async function carregarUsuariosAdmin() {
+            if (!podeVerSecao('usuarios')) return;
+            const tbody = document.getElementById('tbodyUsuarios');
+            tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">Carregando usuários...</td></tr>`;
+
+            try {
+                const resp = await invocarBackend('listar_usuarios');
+                if (!resp?.success) throw new Error(resp?.mensagem || 'Falha ao listar usuários.');
+                listaUsuariosAdmin = Array.isArray(resp.data) ? resp.data : [];
+
+                if (!listaUsuariosAdmin.length) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">Nenhum usuário cadastrado.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = listaUsuariosAdmin.map(u => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2 px-3 font-mono font-semibold">${u.usuario}</td>
+                        <td class="py-2 px-3">${u.nome || '-'}</td>
+                        <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold">${u.perfil || 'USUARIO'}</span></td>
+                        <td class="py-2 px-3">${(u.secoes || []).join(', ') || '-'}</td>
+                        <td class="py-2 px-3">${(u.subabas || []).length} sub-aba(s)</td>
+                        <td class="py-2 px-3">${u.ativo !== false ? '<span class="text-emerald-600 font-semibold">Ativo</span>' : '<span class="text-red-600 font-semibold">Inativo</span>'}</td>
+                        <td class="py-2 px-3">
+                            <button onclick="editarUsuarioForm('${u.usuario}')" class="text-indigo-600 hover:underline font-semibold">Editar</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-red-500">${err.message}</td></tr>`;
+            }
+        }
+
+        async function salvarUsuario(event) {
+            event.preventDefault();
+            if (!podeVerSecao('usuarios')) return;
+
+            const usuario = document.getElementById('cadLogin').value.trim();
+            const nome    = document.getElementById('cadNome').value.trim();
+            const senha   = document.getElementById('cadSenha').value;
+            const perfil  = document.getElementById('cadPerfil').value;
+            const ativo   = document.getElementById('cadAtivo').checked;
+
+            const secoes  = Array.from(document.querySelectorAll('input[name="permSecao"]:checked')).map(cb => cb.value);
+            const subabas = Array.from(document.querySelectorAll('input[name="permSubAba"]:checked')).map(cb => cb.value);
+
+            try {
+                const resp = await invocarBackend('salvar_usuario', {
+                    usuario, nome, senha, perfil, ativo, secoes, subabas
+                });
+                if (!resp?.success) throw new Error(resp?.mensagem || 'Não foi possível salvar o usuário.');
+                alert('Usuário salvo com sucesso!');
+                novoUsuarioForm();
+                await carregarUsuariosAdmin();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        // ==========================================================
+        // MODAL E ENVIO DE E-MAIL
         // ==========================================================
         function abrirModalEmail(modo = 'relatorio') {
             modoEnvioEmail = modo;
@@ -1912,17 +2261,12 @@
             }
 
             try {
-                const res = await fetch(`${API_BASE}/enviar-email`, {
-                    method: 'POST',
-                    headers: getHeadersAuth(),
-                    body: JSON.stringify({
-                        destinatario: destinatario,
-                        assunto: assuntoEmail,
-                        corpo_html: corpoHtmlEmail
-                    })
+                const json = await invocarBackend('enviar_email', {
+                    destinatario: destinatario,
+                    assunto: assuntoEmail,
+                    corpo_html: corpoHtmlEmail
                 });
 
-                const json = await res.json();
                 if (json && json.success) {
                     alert('E-mail enviado com sucesso pelo Protheus!');
                     fecharModalEmail();
